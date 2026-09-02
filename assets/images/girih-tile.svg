@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <!-- Girih node centered in tile — blue hardcoded for CSS background-image use -->
+  <polygon points="80,60 97,70.1 91.3,89.3 68.7,89.3 63,70.1"
+    stroke="#3B82F6" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+  <!-- Top arm -->
+  <line x1="80" y1="60" x2="80" y2="24" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="80" y1="24" x2="62" y2="14" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="80" y1="24" x2="98" y2="14" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Upper-right arm -->
+  <line x1="97" y1="70.1" x2="138" y2="44" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="138" y1="44" x2="155" y2="54" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="138" y1="44" x2="146" y2="28" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Lower-right arm -->
+  <line x1="91.3" y1="89.3" x2="118" y2="130" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="118" y1="130" x2="137" y2="130" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="118" y1="130" x2="124" y2="148" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Lower-left arm -->
+  <line x1="68.7" y1="89.3" x2="42" y2="130" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="42" y1="130" x2="23" y2="130" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="42" y1="130" x2="36" y2="148" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Upper-left arm -->
+  <line x1="63" y1="70.1" x2="22" y2="44" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="22" y1="44" x2="5" y2="54" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="22" y1="44" x2="14" y2="28" stroke="#3B82F6" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

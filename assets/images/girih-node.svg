@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <polygon points="60,46 73.6,55.1 68.5,71 51.5,71 46.4,55.1" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+  <line x1="60" y1="46" x2="60" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="60" y1="14" x2="46" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="60" y1="14" x2="74" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="73.6" y1="55.1" x2="103" y2="36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="103" y1="36" x2="116" y2="44" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="103" y1="36" x2="110" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="68.5" y1="71" x2="91" y2="100" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="91" y1="100" x2="106" y2="100" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="91" y1="100" x2="96" y2="114" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="51.5" y1="71" x2="29" y2="100" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="29" y1="100" x2="14" y2="100" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="29" y1="100" x2="24" y2="114" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="46.4" y1="55.1" x2="17" y2="36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="17" y1="36" x2="4" y2="44" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="17" y1="36" x2="10" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

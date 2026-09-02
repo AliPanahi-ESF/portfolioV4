@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ali Panahi × LAB-1 | Visual Identity & Campaign Showcase</title>
+  <meta name="description" content="A scrollable, cinematic visual identity & speculative campaign experience for LAB-1 Cinema, Club & Events, Eindhoven. Freelance Graphic Designer & Photographer." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET & BASE ────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #070605;
+      color: #f0ece4;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    body.is-loading { overflow: hidden; height: 100vh; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; border: none; cursor: pointer; background: none; }
+
+    /* ─── TOKENS ─────────────────────────────────── */
+    :root {
+      --red:          #B50000;
+      --red-bright:   #E01A1A;
+      --red-dark:     #570000;
+      --amber:        #C68523;
+      --amber-light:  #E5A23E;
+      --cream:        #F0ECE4;
+      --grey-muted:   #8C847C;
+      --dark-card:    #110E0C;
+      --border:       rgba(240,236,228,0.08);
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-mono:    'Space Mono', monospace;
+
+      /* Slow, chill, ultra-smooth easing */
+      --ease-chill:   cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ─── EPIC 10-SECOND CINEMATIC PRELOADER ─────── */
+    #preloader {
+      position: fixed; inset: 0; z-index: 10000;
+      background: #040303;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 1.2s var(--ease-chill), transform 1.2s var(--ease-chill);
+    }
+    #preloader.loaded {
+      opacity: 0; pointer-events: none; transform: scale(1.08);
+    }
+
+    /* Centered Stage for Big Hero Logo */
+    .loader-stage {
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 32px;
+    }
+
+    /* Massive Clean Centered Logo */
+    .loader-logo {
+      height: 280px; width: auto; max-width: 85vw; display: block; margin: 0 auto;
+      filter: drop-shadow(0 0 60px rgba(224,26,26,0.95));
+      animation: logoPulseSlow 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes logoPulseSlow {
+      0% { transform: scale(0.95); filter: drop-shadow(0 0 30px rgba(181,0,0,0.5)); }
+      100% { transform: scale(1.06); filter: drop-shadow(0 0 80px rgba(224,26,26,1)); }
+    }
+
+    /* Film countdown & audio wave visualizer */
+    .loader-meta {
+      text-align: center; position: relative; z-index: 2;
+    }
+    .loader-count {
+      font-family: var(--font-mono); font-size: 56px; font-weight: 700;
+      color: var(--cream); letter-spacing: 0.05em; margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(181,0,0,0.6);
+    }
+    .loader-count span { color: var(--red-bright); }
+    .loader-status {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--amber-light); margin-bottom: 20px;
+    }
+    .loader-equalizer {
+      display: flex; gap: 6px; justify-content: center; height: 24px; align-items: flex-end;
+    }
+    .eq-bar {
+      width: 4px; background: var(--red-bright); border-radius: 2px;
+      animation: eqBounceSlow 1.4s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(1) { height: 60%; animation-delay: 0.1s; }
+    .eq-bar:nth-child(2) { height: 100%; animation-delay: 0.4s; }
+    .eq-bar:nth-child(3) { height: 40%; animation-delay: 0.2s; }
+    .eq-bar:nth-child(4) { height: 85%; animation-delay: 0.5s; }
+    .eq-bar:nth-child(5) { height: 50%; animation-delay: 0.25s; }
+    @keyframes eqBounceSlow {
+      0% { height: 15%; }
+      100% { height: 100%; }
+    }
+
+    /* ─── AMBIENT NOISE & CINEMATIC GLOW ──────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Ambient slow pulsating background light */
+    .bg-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle 800px at 20% 30%, rgba(181, 0, 0, 0.07), transparent 70%),
+        radial-gradient(circle 600px at 80% 70%, rgba(198, 133, 35, 0.05), transparent 70%);
+      animation: ambientPulse 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientPulse {
+      0% { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* ─── SLOW CHILL SCROLL REVEAL ANIMATIONS ─────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px) scale(0.98);
+      transition: opacity 1.2s var(--ease-chill), transform 1.2s var(--ease-chill);
+      will-change: opacity, transform;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .reveal-slow {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 1.5s var(--ease-chill), transform 1.5s var(--ease-chill);
+    }
+    .reveal-slow.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered delays */
+    .d1 { transition-delay: 0.15s; }
+    .d2 { transition-delay: 0.3s; }
+    .d3 { transition-delay: 0.45s; }
+
+    /* ─── TOP BAR ────────────────────────────────── */
+    .top-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(7, 6, 5, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 11px;
+    }
+    .top-bar-brand {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .top-bar-logo {
+      height: 32px; width: auto; display: block;
+    }
+    .badge-pill {
+      background: rgba(181,0,0,0.25);
+      border: 1px solid var(--red-bright);
+      color: #FF5555;
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .top-bar-right {
+      color: var(--grey-muted);
+    }
+    .top-bar-right strong { color: var(--amber-light); }
+
+    /* ─── HERO SECTION ───────────────────────────── */
+    .hero-section {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative; z-index: 1;
+    }
+    .hero-logo {
+      height: 80px; width: auto; margin: 0 auto 24px; display: block;
+      filter: drop-shadow(0 0 20px rgba(181,0,0,0.4));
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--amber-light);
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 8vw, 110px);
+      line-height: 0.95; letter-spacing: -0.02em;
+      margin-bottom: 32px; max-width: 960px;
+    }
+    .hero-title em { font-style: italic; color: var(--red-bright); }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px); color: var(--grey-muted);
+      max-width: 640px; margin: 0 auto 56px; font-weight: 400;
+    }
+
+    /* SCROLL PROMPT / VIBE INDICATOR */
+    .scroll-vibe-prompt {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--cream); opacity: 0.8;
+      cursor: pointer; transition: opacity 0.3s;
+    }
+    .scroll-vibe-prompt:hover { opacity: 1; }
+    .scroll-line-anim {
+      width: 1px; height: 56px;
+      background: linear-gradient(to bottom, var(--red-bright), transparent);
+      animation: slowScrollLine 2.4s ease-in-out infinite;
+    }
+    @keyframes slowScrollLine {
+      0% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; }
+      50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      100% { transform: scaleY(0.2); transform-origin: bottom; opacity: 0.2; }
+    }
+
+    /* ─── SECTION COMMON STYLING (GENEROUS WHITE SPACE) ─ */
+    .vibe-section {
+      padding: 160px 48px;
+      max-width: 1280px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .section-meta {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--amber-light);
+      margin-bottom: 12px;
+    }
+    .section-headline {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 68px);
+      line-height: 1.05; letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .section-headline em { font-style: italic; color: var(--red-bright); }
+    .section-desc {
+      font-size: 16px; color: var(--grey-muted); max-width: 600px;
+      margin-bottom: 64px; font-weight: 400; line-height: 1.7;
+    }
+
+    /* ─── SECTION 1: IDENTITY DNA ────────────────── */
+    .dna-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .dna-card {
+      background: var(--dark-card); border: 1px solid var(--border);
+      padding: 40px; border-radius: 8px;
+      transition: transform 0.6s var(--ease-chill), border-color 0.6s var(--ease-chill);
+    }
+    .dna-card:hover {
+      transform: translateY(-6px); border-color: rgba(198,133,35,0.4);
+    }
+    .dna-card h4 {
+      font-family: var(--font-display); font-size: 24px; color: var(--cream);
+      margin-bottom: 12px;
+    }
+    .dna-card p { font-size: 14px; color: var(--grey-muted); line-height: 1.65; }
+    .swatches { display: flex; gap: 8px; margin-top: 24px; }
+    .swatch-box { flex: 1; height: 54px; border-radius: 4px; position: relative; }
+    .swatch-box span {
+      position: absolute; bottom: 4px; left: 6px; font-family: var(--font-mono);
+      font-size: 8px; color: #fff; text-shadow: 0 1px 2px #000;
+    }
+
+    /* ─── SECTION 2: PRINT VISUALS (HERO POSTER) ─── */
+    .poster-container {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center;
+    }
+    .poster-artboard {
+      aspect-ratio: 1 / 1.414;
+      background: linear-gradient(145deg, #180505 0%, #380808 60%, #070605 100%);
+      border: 1px solid var(--red); padding: 48px 36px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.85);
+      transition: transform 0.8s var(--ease-chill), box-shadow 0.8s var(--ease-chill);
+      position: relative; overflow: hidden;
+    }
+    .poster-artboard:hover {
+      transform: scale(1.02);
+      box-shadow: 0 40px 80px rgba(181,0,0,0.3);
+    }
+    .poster-logo {
+      height: 40px; width: auto; display: block;
+    }
+    .poster-title-text {
+      font-family: var(--font-display); font-size: clamp(40px, 6vw, 68px);
+      line-height: 0.9; text-transform: uppercase; color: var(--cream);
+    }
+    .poster-title-text span { color: var(--red-bright); font-style: italic; }
+
+    /* ─── SECTION 3: DIGITAL & SOCIAL MEDIA KIT ────────── */
+    .digital-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .ig-post-card {
+      background: var(--dark-card); border: 1px solid var(--border);
+      padding: 28px; aspect-ratio: 1; display: flex; flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.6s var(--ease-chill);
+    }
+    .ig-post-card:hover { transform: translateY(-8px); }
+    .ig-story-card {
+      background: linear-gradient(180deg, #B50000 0%, #1f0000 100%);
+      border: 1px solid var(--border); padding: 28px; aspect-ratio: 9/16;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.6s var(--ease-chill);
+    }
+    .ig-story-card:hover { transform: translateY(-8px); }
+
+    /* ─── SECTION 4: IN-HOUSE CINEMA SCREEN ──────── */
+    .cinema-stage {
+      aspect-ratio: 16 / 9; max-width: 960px; margin: 0 auto;
+      background: #000; border: 3px solid #1a1a1a;
+      box-shadow: 0 0 80px rgba(181, 0, 0, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 48px; position: relative; overflow: hidden;
+      transition: transform 0.8s var(--ease-chill);
+    }
+    .cinema-stage:hover { transform: scale(1.015); }
+    .cinema-stage::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(181,0,0,0.25) 0%, transparent 70%);
+      animation: screenGlow 6s ease-in-out infinite alternate;
+    }
+    .cinema-screen-logo {
+      height: 64px; width: auto; margin: 0 auto 16px; display: block;
+    }
+    @keyframes screenGlow {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* ─── SECTION 5: PHOTOGRAPHY & VISUAL VIBE ───── */
+    .photo-vibe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .photo-card {
+      background: var(--dark-card); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+      transition: transform 0.6s var(--ease-chill), border-color 0.6s var(--ease-chill);
+    }
+    .photo-card:hover { transform: translateY(-8px); border-color: var(--amber-light); }
+    .photo-view { height: 220px; position: relative; display: flex; align-items: flex-end; padding: 16px; }
+    .photo-1 { background: linear-gradient(135deg, #300808 0%, #701010 50%, #100404 100%); }
+    .photo-2 { background: linear-gradient(135deg, #281d05 0%, #68500e 50%, #0d0a02 100%); }
+    .photo-3 { background: linear-gradient(135deg, #091f1c 0%, #19544e 50%, #040e0d 100%); }
+    .photo-info { padding: 24px; }
+    .photo-info h4 { font-family: var(--font-display); font-size: 20px; color: var(--cream); margin-bottom: 8px; }
+    .photo-info p { font-size: 13px; color: var(--grey-muted); }
+
+    /* ─── SECTION 6: PITCH & DIRECT APPLY ────────── */
+    .apply-card {
+      background: linear-gradient(180deg, #16100E 0%, #070605 100%);
+      border: 1px solid var(--red); padding: 80px 48px; text-align: center;
+      border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .apply-card h2 {
+      font-family: var(--font-display); font-size: clamp(36px, 5vw, 64px);
+      color: var(--cream); margin-bottom: 24px; line-height: 1.05;
+    }
+    .apply-card p {
+      font-size: 18px; color: var(--grey-muted); max-width: 640px;
+      margin: 0 auto 48px; font-weight: 400; line-height: 1.7;
+    }
+    .btn-apply {
+      display: inline-block; background: var(--red); color: #fff;
+      padding: 18px 48px; font-weight: 700; font-size: 13px;
+      border-radius: 4px; font-family: var(--font-mono); text-transform: uppercase;
+      letter-spacing: 0.15em; transition: all 0.3s var(--ease-chill);
+    }
+    .btn-apply:hover { background: var(--red-bright); transform: scale(1.04); }
+
+    /* ─── FOOTER ─────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px; text-align: center; font-family: var(--font-mono);
+      font-size: 11px; color: var(--grey-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    footer img { height: 36px; width: auto; display: block; margin: 0 auto; }
+    footer strong { color: var(--amber-light); }
+
+    /* ─── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 900px) {
+      .top-bar { padding: 12px 24px; flex-direction: column; gap: 8px; text-align: center; }
+      .vibe-section { padding: 100px 24px; }
+      .dna-grid, .digital-grid, .photo-vibe-grid, .poster-container { grid-template-columns: 1fr; gap: 32px; }
+      .apply-card { padding: 48px 24px; }
+      .loader-logo { height: 180px; }
+    }
+  </style>
+</head>
+<body class="is-loading">
+
+  <!-- EPIC 10-SECOND CINEMATIC PRELOADER ANIMATION (CLEAN & BIGGER LOGO) -->
+  <div id="preloader">
+    <div class="loader-stage">
+      <img src="./logo2.gif" alt="LAB-1 Logo" class="loader-logo" />
+    </div>
+
+    <div class="loader-meta">
+      <div class="loader-count" id="loadCount">00<span>%</span></div>
+      <div class="loader-status" id="loadStatus">INITIALIZING PROJECTOR 01...</div>
+      <div class="loader-equalizer">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-glow"></div>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-brand">
+      <img src="./logo2.gif" alt="LAB-1 Logo" class="top-bar-logo" />
+      <span class="badge-pill">Spec Visual Campaign</span>
+      <span>Ali Panahi</span>
+    </div>
+    <div class="top-bar-right">
+      Target Email: <strong>sollicitatie@lab-1.nl</strong>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO SECTION (SCROLL PROMPT) -->
+    <section class="hero-section">
+      <img src="./logo2.gif" alt="LAB-1 Logo" class="hero-logo reveal" />
+      <p class="hero-eyebrow reveal d1">Eindhoven · Autumn Campaign 2025</p>
+      <h1 class="hero-title reveal d1">
+        Showing you <em>the vibe</em><br/>I design for LAB-1.
+      </h1>
+      <p class="hero-sub reveal d2">
+        A scrollable visual experience demonstrating graphic design, print posters, social media, email newsletters, cinema visuals, event photography, and <strong>Adobe Creative Suite</strong> proficiency.
+      </p>
+
+      <!-- SCROLL TO FEEL THE VIBE PROMPT -->
+      <a href="#identity" class="scroll-vibe-prompt reveal d3">
+        <span>Scroll down to feel the vibe</span>
+        <div class="scroll-line-anim"></div>
+      </a>
+    </section>
+
+    <!-- SECTION 1: VISUAL IDENTITY DNA -->
+    <section class="vibe-section" id="identity">
+      <p class="section-meta reveal">01 / Visual Identity</p>
+      <h2 class="section-headline reveal d1">LAB-1's <em>Visual DNA.</em></h2>
+      <p class="section-desc reveal d2">
+        Respecting LAB-1's retro-vintage roots while bringing contemporary graphic precision suitable for an independent cultural center.
+      </p>
+
+      <div class="dna-grid">
+        <div class="dna-card reveal">
+          <h4>Genuine Palette</h4>
+          <p>LAB Red (#B50000) + Projector Amber (#C68523) for warm filmic depth.</p>
+          <div class="swatches">
+            <div class="swatch-box" style="background:#B50000;"><span>#B50000</span></div>
+            <div class="swatch-box" style="background:#C68523;"><span>#C68523</span></div>
+            <div class="swatch-box" style="background:#070605;"><span>#070605</span></div>
+          </div>
+        </div>
+
+        <div class="dna-card reveal d1">
+          <h4>Type Contrast</h4>
+          <p>High-contrast serifs for cinematic headlines paired with technical monospace metadata.</p>
+        </div>
+
+        <div class="dna-card reveal d2">
+          <h4>Software &amp; Tools</h4>
+          <p>Expert in <strong>Adobe Photoshop, Illustrator, InDesign &amp; Lightroom</strong> for print and digital workflows.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PRINT VISUALS (HERO POSTER & FLYER) -->
+    <section class="vibe-section" id="print">
+      <p class="section-meta reveal">02 / Print Media</p>
+      <h2 class="section-headline reveal d1">Campaign Poster &amp; <em>Flyer Design.</em></h2>
+      <p class="section-desc reveal d2">
+        A2 Film Season Poster &amp; A5 Event Flyer designed for LAB-1’s foyer display and street distribution in Eindhoven.
+      </p>
+
+      <div class="poster-container">
+        <!-- EYE LANDS DIRECTLY ON THE HERO POSTER -->
+        <div class="poster-artboard reveal-slow">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <img src="./logo2.gif" alt="LAB-1 Logo" class="poster-logo" />
+            <span style="font-family: var(--font-mono); font-size: 10px; color: var(--amber-light);">AUTUMN 2025</span>
+          </div>
+          <div style="margin: 48px 0;">
+            <div class="poster-title-text">WRONG<br/><span>CENTURY</span></div>
+            <p style="font-family: var(--font-mono); font-size: 11px; color: var(--amber-light); margin-top: 14px; letter-spacing: 0.15em;">
+              7 FILMS FOR THE RESTLESS
+            </p>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 9px; color: var(--grey-muted); border-top: 1px solid rgba(240,236,228,0.2); padding-top: 14px; display: flex; justify-content: space-between;">
+            <span>BLOW-UP · THE CONVERSATION · CACHÉ</span>
+            <span>KEIZERSGRACHT 19</span>
+          </div>
+        </div>
+
+        <div class="reveal d1">
+          <h3 style="font-family: var(--font-display); font-size: 32px; color: var(--cream); margin-bottom: 16px;">
+            "Wrong Century" Film Season
+          </h3>
+          <p style="font-size: 15px; color: var(--grey-muted); line-height: 1.7; margin-bottom: 24px;">
+            High-contrast visual hierarchy designed to grab attention from a distance while maintaining cinema prestige.
+          </p>
+          <ul style="font-family: var(--font-mono); font-size: 12px; color: var(--cream); line-height: 2.2;">
+            <li>→ Print-ready vector formatting (InDesign / Illustrator)</li>
+            <li>→ High-impact headline typography</li>
+            <li>→ Adaptable for monthly A5 flyer schedules</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DIGITAL, WEBSITE & SOCIAL MEDIA KIT -->
+    <section class="vibe-section" id="digital">
+      <p class="section-meta reveal">03 / Digital Assets</p>
+      <h2 class="section-headline reveal d1">Social Media, Website &amp; <em>Newsletter Kit.</em></h2>
+      <p class="section-desc reveal d2">
+        Engaging digital campaign templates designed for Instagram feeds (1:1), Stories (9:16), website banners, and Mailchimp email newsletters.
+      </p>
+
+      <div class="digital-grid">
+        <div class="ig-post-card reveal">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 9px; color: var(--red-bright);">INSTAGRAM POST (1:1)</span>
+            <img src="./logo2.gif" alt="LAB-1 Logo" style="height: 16px; width: auto;" />
+          </div>
+          <div style="font-family: var(--font-display); font-size: 24px; line-height: 1.1;">
+            BLOW-UP<br/><span style="font-size: 11px; font-family: var(--font-mono); color: var(--amber-light);">OCT 03 · 20:00</span>
+          </div>
+          <div style="font-size: 9px; font-family: var(--font-mono); color: var(--grey-muted);">CINEVILLE ACCEPTED</div>
+        </div>
+
+        <div class="ig-story-card reveal d1">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 9px; color: #fff;">IG STORY (9:16)</span>
+            <img src="./logo2.gif" alt="LAB-1 Logo" style="height: 16px; width: auto;" />
+          </div>
+          <div style="font-family: var(--font-display); font-size: 24px; color: #fff;">TONIGHT AT LAB-1</div>
+          <div style="background: #fff; color: #000; text-align: center; font-size: 10px; font-weight: 700; padding: 6px;">GET TICKETS</div>
+        </div>
+
+        <div style="background: var(--dark-card); border: 1px solid var(--border); padding: 28px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between;" class="reveal d2">
+          <div style="font-family: var(--font-mono); font-size: 9px; color: var(--amber-light);">MAILCHIMP &amp; WEBSITE HERO</div>
+          <div style="background: var(--red); color: #fff; text-align: center; font-size: 12px; padding: 18px; font-family: var(--font-mono); font-weight: 700;">
+            LAB-1 WEEKLY NEWSLETTER &amp; WEB BANNER
+          </div>
+          <p style="font-size: 12px; color: var(--grey-muted); text-align: center;">Mailchimp &amp; web banner assets</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: IN-HOUSE CINEMA SCREEN GRAPHICS -->
+    <section class="vibe-section" id="screen">
+      <p class="section-meta reveal">04 / In-House Display</p>
+      <h2 class="section-headline reveal d1">On-Screen Graphics for <em>Halls 1–5.</em></h2>
+      <p class="section-desc reveal d2">
+        Custom 16:9 graphics for preshow projection, house rules, upcoming trailer slates, and event announcements inside LAB-1.
+      </p>
+
+      <div class="cinema-stage reveal-slow">
+        <div style="position: relative; z-index: 2;">
+          <img src="./logo2.gif" alt="LAB-1 Logo" class="cinema-screen-logo" />
+          <h3 style="font-family: var(--font-display); font-size: clamp(32px, 5vw, 48px); color: var(--cream);">WELCOME TO LAB-1</h3>
+          <p style="font-family: var(--font-mono); font-size: 12px; color: var(--amber-light); margin-top: 12px; letter-spacing: 0.15em;">
+            PLEASE TURN OFF MOBILE PHONES
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PHOTOGRAPHY & VISUAL VIBE -->
+    <section class="vibe-section" id="photo">
+      <p class="section-meta reveal">05 / Photography Capability</p>
+      <h2 class="section-headline reveal d1">Photography + Design = <em>Complete Package.</em></h2>
+      <p class="section-desc reveal d2">
+        In addition to graphic design, I bring event photography skills—allowing LAB-1 to capture authentic club nights, comedy events, and venue vibes in Eindhoven without hiring separate external photographers.
+      </p>
+
+      <div class="photo-vibe-grid">
+        <div class="photo-card reveal">
+          <div class="photo-view photo-1"></div>
+          <div class="photo-info">
+            <h4>Club Nights &amp; Comedy</h4>
+            <p>Atmospheric low-light photography for LAB-1 nightlife events.</p>
+          </div>
+        </div>
+
+        <div class="photo-card reveal d1">
+          <div class="photo-view photo-2"></div>
+          <div class="photo-info">
+            <h4>Venue &amp; Foyer Shots</h4>
+            <p>Documenting LAB-1’s retro interiors for web &amp; social channels.</p>
+          </div>
+        </div>
+
+        <div class="photo-card reveal d2">
+          <div class="photo-view photo-3"></div>
+          <div class="photo-info">
+            <h4>Original Photo Assets</h4>
+            <p>Shooting assets directly for posters, flyers &amp; newsletter headers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: DIRECT APPLICATION -->
+    <section class="vibe-section" id="apply">
+      <div class="apply-card reveal-slow">
+        <img src="./logo2.gif" alt="LAB-1 Logo" style="height: 60px; width: auto; margin: 0 auto 20px; display: block;" />
+        <p class="section-meta" style="color: var(--amber-light); margin-bottom: 16px;">06 / Let's Connect</p>
+        <h2>Let's shape LAB-1's visual direction together.</h2>
+        <p>
+          I am ready to help develop and refine LAB-1’s visual identity across print, digital, newsletters, and photography. Available immediately on a flexible, project-based freelance basis.
+        </p>
+
+        <a href="mailto:sollicitatie@lab-1.nl?subject=Vacature Freelance Graphic Designer - Ali Panahi" class="btn-apply">
+          Send Email to sollicitatie@lab-1.nl
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <img src="./logo2.gif" alt="LAB-1 Logo" />
+    <div><strong>LAB-1 Freelance Application</strong> · Designed &amp; Developed by Ali Panahi</div>
+  </footer>
+
+  <!-- ADVANCED 10-SECOND PRELOADER & SCROLL REVEAL SCRIPT -->
+  <script>
+    // PRELOADER COUNTER ANIMATION (EXACTLY 10 SECONDS = 10,000ms)
+    let count = 0;
+    const countEl = document.getElementById('loadCount');
+    const statusEl = document.getElementById('loadStatus');
+    const preloader = document.getElementById('preloader');
+
+    const statusMessages = [
+      "INITIALIZING PROJECTOR 01...",
+      "CALIBRATING 35MM LENS...",
+      "LOADING RETRO ATMOSPHERE...",
+      "READY FOR SCREENING."
+    ];
+
+    // Increment every 100ms for 100 steps = 10,000ms total
+    const timer = setInterval(() => {
+      count += 1;
+      if (count >= 100) {
+        count = 100;
+        clearInterval(timer);
+        countEl.innerHTML = `100<span>%</span>`;
+        statusEl.innerText = "READY FOR SCREENING.";
+        
+        setTimeout(() => {
+          preloader.classList.add('loaded');
+          document.body.classList.remove('is-loading');
+        }, 600);
+      } else {
+        countEl.innerHTML = `${count < 10 ? '0' + count : count}<span>%</span>`;
+        if (count > 75) statusEl.innerText = statusMessages[3];
+        else if (count > 50) statusEl.innerText = statusMessages[2];
+        else if (count > 25) statusEl.innerText = statusMessages[1];
+        else statusEl.innerText = statusMessages[0];
+      }
+    }, 100);
+
+    // ADVANCED SLOW SCROLL REVEAL
+    const revealEls = document.querySelectorAll('.reveal, .reveal-slow');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -60px 0px'
+    });
+
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

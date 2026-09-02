@@ -278,6 +278,13 @@
       mx = e.clientX; my = e.clientY;
       dot.style.left = mx + 'px';
       dot.style.top  = my + 'px';
+
+      const target = e.target;
+      const isLink = target.closest('a, button');
+      const isBtn = target.closest('.btn');
+      
+      document.body.classList.toggle('hovering-link', !!isLink && !isBtn);
+      document.body.classList.toggle('hovering-btn', !!isBtn);
     });
 
     (function lerpRing() {

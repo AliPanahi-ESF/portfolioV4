@@ -125,14 +125,14 @@ input, textarea, select { font-family: inherit; }
   transition: transform var(--dur-fast), opacity var(--dur-fast), background var(--dur-fast);
 }
 
-body:has(a:hover) #cursor-ring,
-body:has(button:hover) #cursor-ring {
+body.hovering-link #cursor-ring,
+body.hovering-btn #cursor-ring {
   width: 56px;
   height: 56px;
   border-color: rgba(0, 102, 255, 0.5);
 }
 
-body:has(.btn:hover) #cursor-dot {
+body.hovering-btn #cursor-dot {
   background: var(--c-primary);
   transform: translate(-50%, -50%) scale(1.5);
 }

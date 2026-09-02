@@ -1,0 +1,7 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "mkdir -p dist && cp -r assets app.js projects-data.js style.css index.html lab1.html dist/"
+  }
+}

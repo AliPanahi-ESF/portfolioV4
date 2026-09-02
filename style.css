@@ -124,9 +124,6 @@ input, textarea, select { font-family: inherit; }
   transform: translate(-50%, -50%);
   transition: transform var(--dur-fast), opacity var(--dur-fast), background var(--dur-fast);
 }
-              height var(--dur-mid) var(--ease-out),
-              border-color var(--dur-mid);
-}
 
 body:has(a:hover) #cursor-ring,
 body:has(button:hover) #cursor-ring {

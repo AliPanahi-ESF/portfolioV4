@@ -306,6 +306,14 @@
   window.addEventListener('scroll', () => {
     navbar.classList.toggle('scrolled', window.scrollY > 40);
 
+    // Scroll progress bar
+    const scrollProgress = document.getElementById('scroll-progress-bar');
+    if (scrollProgress) {
+      const scrollTotal = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollTotal > 0 ? (window.scrollY / scrollTotal) * 100 : 0;
+      scrollProgress.style.width = `${progress}%`;
+    }
+
     // Active nav link
     let current = '';
     sections.forEach(section => {

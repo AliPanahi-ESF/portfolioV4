@@ -441,7 +441,7 @@ input, textarea, select { font-family: inherit; }
   z-index: 2;
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: var(--sp-3xl) var(--sp-lg);
+  padding: var(--sp-xl) var(--sp-lg);
   width: 100%;
 }
 
@@ -455,7 +455,7 @@ input, textarea, select { font-family: inherit; }
   border: 1px solid var(--c-border);
   padding: 6px 14px;
   border-radius: 100px;
-  margin-bottom: var(--sp-lg);
+  margin-bottom: var(--sp-md);
   letter-spacing: var(--track-wide);
   background: rgba(255,255,255,0.03);
 }
@@ -493,7 +493,7 @@ input, textarea, select { font-family: inherit; }
   font-weight: 800;
   letter-spacing: var(--track-tight);
   line-height: var(--lead-tight);
-  margin-bottom: var(--sp-lg);
+  margin-bottom: var(--sp-md);
   max-width: 820px;
 }
 
@@ -522,7 +522,7 @@ input, textarea, select { font-family: inherit; }
   font-size: var(--text-sm);
   color: var(--c-text-muted);
   line-height: var(--lead-body);
-  margin-bottom: var(--sp-xl);
+  margin-bottom: var(--sp-lg);
   max-width: 520px;
 }
 

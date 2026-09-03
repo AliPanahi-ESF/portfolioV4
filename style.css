@@ -125,10 +125,22 @@ input, textarea, select { font-family: inherit; }
   transition: transform var(--dur-fast), opacity var(--dur-fast), background var(--dur-fast);
 }
 
+#cursor-ring {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform var(--dur-fast), border-color var(--dur-fast);
+}
+
 #cursor-ring.hovering-link,
 #cursor-ring.hovering-btn {
-  width: 56px;
-  height: 56px;
+  transform: translate(-50%, -50%) scale(1.75);
   border-color: rgba(0, 102, 255, 0.5);
 }
 

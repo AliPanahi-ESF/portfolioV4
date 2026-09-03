@@ -125,14 +125,14 @@ input, textarea, select { font-family: inherit; }
   transition: transform var(--dur-fast), opacity var(--dur-fast), background var(--dur-fast);
 }
 
-body.hovering-link #cursor-ring,
-body.hovering-btn #cursor-ring {
+#cursor-ring.hovering-link,
+#cursor-ring.hovering-btn {
   width: 56px;
   height: 56px;
   border-color: rgba(0, 102, 255, 0.5);
 }
 
-body.hovering-btn #cursor-dot {
+#cursor-dot.hovering-btn {
   background: var(--c-primary);
   transform: translate(-50%, -50%) scale(1.5);
 }

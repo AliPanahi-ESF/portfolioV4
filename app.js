@@ -283,8 +283,9 @@
       const isLink = target.closest('a, button');
       const isBtn = target.closest('.btn');
       
-      document.body.classList.toggle('hovering-link', !!isLink && !isBtn);
-      document.body.classList.toggle('hovering-btn', !!isBtn);
+      ring.classList.toggle('hovering-link', !!isLink && !isBtn);
+      ring.classList.toggle('hovering-btn', !!isBtn);
+      dot.classList.toggle('hovering-btn', !!isBtn);
     });
 
     (function lerpRing() {

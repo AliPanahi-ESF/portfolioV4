@@ -432,11 +432,22 @@
   }
 
   // ─── SCROLL REVEAL ──────────────────────────────────────────
+  // An element only animates in once it has stayed on screen for a moment,
+  // so fast scrolling or a nav jump doesn't use up the animation unseen.
+  const revealTimers = new WeakMap();
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
+      const el = entry.target;
       if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
+        if (revealTimers.has(el)) return;
+        revealTimers.set(el, setTimeout(() => {
+          el.classList.add('visible');
+          revealObserver.unobserve(el);
+          revealTimers.delete(el);
+        }, 220));
+      } else if (revealTimers.has(el)) {
+        clearTimeout(revealTimers.get(el));
+        revealTimers.delete(el);
       }
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
@@ -550,27 +561,78 @@
     });
   });
 
-  // ─── TIMELINE CATEGORY FILTERS ──────────────────────────────
-  const timelineRows = document.querySelectorAll('#timeline-track .timeline-row');
-  document.querySelectorAll('.timeline-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.timeline-filter-btn').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
+  // ─── TIMELINE: key rows first, the rest on demand ───────────
+  const timelineTrack = document.getElementById('timeline-track');
+  const timelineMore = document.getElementById('timeline-more');
+  if (timelineTrack && timelineMore) {
+    const extras = timelineTrack.querySelectorAll('.timeline-row[data-extra]');
+    const total = timelineMore.dataset.total;
+    const label = timelineMore.querySelector('.timeline-more-label');
+    timelineMore.addEventListener('click', () => {
+      const open = !timelineTrack.classList.contains('expanded');
+      extras.forEach((row, i) => row.style.setProperty('--i', i));
+      timelineTrack.classList.toggle('expanded', open);
+      timelineMore.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Show less' : 'Show all ' + total;
+      if (!open) document.getElementById('timeline').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 
-      const filter = btn.dataset.tfilter;
-      timelineRows.forEach(row => {
-        if (filter === 'all' || row.dataset.category === filter) {
-          row.classList.remove('t-hidden');
-        } else {
-          row.classList.add('t-hidden');
-        }
-      });
+  // ─── SKILLS: 3D tilt that follows the cursor ───────────────
+  document.querySelectorAll('.skill-group').forEach(card => {
+    card.addEventListener('transitionend', e => {
+      if (e.propertyName === 'transform' && card.classList.contains('visible')) card.classList.add('landed');
+    });
+    card.addEventListener('mousemove', e => {
+      if (!card.classList.contains('landed')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.classList.add('tilting');
+      card.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg) translateZ(8px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('tilting');
+      card.style.transform = '';
     });
   });
+
+  // ─── MILESTONES: dates scramble like a slot machine, then land ─
+  function scrambleText(el) {
+    if (!el || el.dataset.scrambled) return;
+    el.dataset.scrambled = '1';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const final = el.textContent;
+    const chars = final.split('');
+    const start = performance.now();
+    const duration = 1100;
+    const rnd = c => /[0-9]/.test(c) ? String(Math.floor(Math.random() * 10))
+      : /[a-z]/.test(c) ? String.fromCharCode(97 + Math.floor(Math.random() * 26))
+      : /[A-Z]/.test(c) ? String.fromCharCode(65 + Math.floor(Math.random() * 26)) : c;
+    (function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const done = Math.floor(p * chars.length);
+      el.textContent = chars.map((c, i) => i < done ? c : rnd(c)).join('');
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
+    })(start);
+  }
+  if ('IntersectionObserver' in window) {
+    const yearObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) { scrambleText(en.target); yearObs.unobserve(en.target); }
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.timeline-row:not([data-extra]) .t-year').forEach(y => yearObs.observe(y));
+  }
+  if (timelineMore) {
+    timelineMore.addEventListener('click', () => {
+      if (!timelineTrack.classList.contains('expanded')) return;
+      timelineTrack.querySelectorAll('.timeline-row[data-extra] .t-year').forEach((y, i) => {
+        setTimeout(() => scrambleText(y), i * 110 + 150);
+      });
+    });
+  }
 
   // ─── CASE STUDY DRAWER ──────────────────────────────────────
   const drawer = document.getElementById('case-study-drawer');
@@ -623,7 +685,7 @@
     return `
       <div class="drawer-section-block">
         <h3 class="drawer-section-title">${section.title}</h3>
-        ${section.content ? `<p class="drawer-section-body">${section.content}</p>` : ''}
+        ${section.content ? `<div class="drawer-section-body">${section.content}</div>` : ''}
         ${mediaHtml}
         ${section.highlight ? `<div class="drawer-highlight">${section.highlight}</div>` : ''}
       </div>`;
@@ -641,8 +703,7 @@
     // Content
     const confidentialNote = project.isConfidential
       ? `<div class="drawer-confidential">
-          <span>⚠</span>
-          <span>This is a confidential project. Visual assets and specifics are shown with permission; sensitive data is omitted.</span>
+          <span>Confidential project. I&rsquo;m showing these visuals with permission and left out anything sensitive.</span>
         </div>` : '';
 
     const statsHtml = project.stats.map(s =>
@@ -682,8 +743,8 @@
 
       linksHtml = `
         <div class="drawer-section-block" style="margin-bottom: 24px; padding: 16px; background: var(--c-surface-2); border-radius: var(--radius-md); border: 1px solid var(--c-border);">
-          <div style="font-family: var(--font-display); font-size: var(--text-h3); margin-bottom: 12px; color: var(--c-accent);">Experience it live</div>
-          <p style="font-size: var(--text-sm); color: var(--c-text-muted); margin-bottom: 16px;">Before diving into the case study, we highly recommend trying the live demo or exploring the Figma file to get a feel for the product.</p>
+          <div style="font-family: var(--font-display); font-size: var(--text-h3); margin-bottom: 12px; color: var(--c-accent);">See the real thing</div>
+          <p style="font-size: var(--text-sm); color: var(--c-text-muted); margin-bottom: 16px;">If you&rsquo;d rather click around than read, start here.</p>
           <div class="drawer-links" style="display: flex; gap: 8px; flex-wrap: wrap;">${linkButtons}</div>
         </div>
       `;
@@ -720,6 +781,9 @@
         </div>` : ''}
     `;
 
+    // Shareable link to this case study, e.g. yoursite/#case/asml
+    history.replaceState(null, '', '#case/' + project.id);
+
     drawer.removeAttribute('hidden');
     overlay.classList.add('active');
     overlay.setAttribute('aria-hidden', 'false');
@@ -733,6 +797,7 @@
   }
 
   function closeDrawer() {
+    history.replaceState(null, '', location.pathname + location.search);
     drawer.setAttribute('hidden', '');
     overlay.classList.remove('active');
     overlay.setAttribute('aria-hidden', 'true');
@@ -759,6 +824,11 @@
       if (document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+
+  // Open a case study straight from a shared link
+  const caseMatch = location.hash.match(/^#case\/([\w-]+)$/);
+  const linkedProject = caseMatch && PROJECTS.find(p => p.id === caseMatch[1]);
+  if (linkedProject) openDrawer(linkedProject);
 
   // ─── CONTACT FORM ───────────────────────────────────────────
   const form = document.getElementById('contact-form');
@@ -795,14 +865,12 @@
 
       if (!validName || !validEmail || !validMsg) return;
 
-      // Simulate send
-      const label = submitBtn.querySelector('.btn-label');
-      label.textContent = 'Sending...';
-      submitBtn.disabled = true;
-
-      await new Promise(r => setTimeout(r, 1200));
-
-      form.style.display = 'none';
+      // No backend yet: open the visitor's email app with everything filled in,
+      // instead of pretending the message was sent.
+      const subject = encodeURIComponent(`Portfolio message from ${nameInput.value.trim()}`);
+      const body = encodeURIComponent(`${msgInput.value.trim()}\n\n${nameInput.value.trim()}\n${emailInput.value.trim()}`);
+      window.location.href = `mailto:alipanahi090@gmail.com?subject=${subject}&body=${body}`;
+      successMsg.innerHTML = 'Your email app should open now. If it doesn&rsquo;t, just write to alipanahi090@gmail.com';
       successMsg.removeAttribute('hidden');
     });
 

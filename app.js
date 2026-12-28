@@ -1262,11 +1262,11 @@
   if (linkedProject) openDrawer(linkedProject);
 
   // ─── CONTACT FORM ───────────────────────────────────────────
-  // A letter with blanks. On send it folds, the button turns into the envelope, and the visitor's own email app opens.
+  // A letter with blanks. On send it folds, the button turns into the envelope, and it flies off once Formspree has it.
   const form = document.getElementById('contact-form');
   if (form) {
     const post = document.getElementById('post'), letter = document.getElementById('letter'), send = document.getElementById('contact-submit');
-    const error = document.getElementById('letter-error'), after = document.getElementById('letter-after'), copy = document.getElementById('letter-copy');
+    const error = document.getElementById('letter-error'), after = document.getElementById('letter-after'), viaMail = document.getElementById('letter-mail');
     const field = form.elements, value = n => field[n].value.trim();
     const isElse = () => field.role.value === 'something else';
 
@@ -1290,18 +1290,30 @@
       `Write me back at ${value('email')}.`,
       ...(value('ps') ? ['', `P.S. ${value('ps')}`] : [])
     ].join('\n');
-    // No form service yet, so this opens the visitor's email app with the letter in it; it never says "sent".
+    const subject = () => `${isElse() ? 'A letter' : field.role.value[0].toUpperCase() + field.role.value.slice(1)} from ${value('name')}${value('company') ? `, ${value('company')}` : ''}`;
+
+    // true only when Formspree says it has the letter
+    async function deliver() {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+      try {
+        const answer = await fetch(form.action, {
+          method: 'POST', signal: stop.signal, headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: value('name'), email: value('email'), company: value('company'), message: text(), subject: subject(), _gotcha: field._gotcha.value })
+        });
+        return answer.ok;
+      } catch { return false; } finally { clearTimeout(timer); }
+    }
+    // the way out when sending fails: the visitor's own email app with the letter in it
     function openMail() {
-      const subject = `${isElse() ? 'A letter' : field.role.value[0].toUpperCase() + field.role.value.slice(1)} from ${value('name')}${value('company') ? `, ${value('company')}` : ''}`;
       const a = document.createElement('a');
-      a.href = `mailto:alipanahi090@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}`;
+      a.href = `mailto:alipanahi090@gmail.com?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}`;
       a.hidden = true; document.body.append(a); a.click(); a.remove();
     }
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mix = (a, b, q) => a + (b - a) * q, out = q => 1 - Math.pow(1 - q, 3), both = q => q < .5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2;
     const END = 2.9, FLY = 2.1;
-    let stage = null, playing = false;
+    let stage = null, playing = false, sending = false;
 
     // the paper in three parts with a front and a back, and the envelope in three layers so the paper can go between them
     function buildStage() {
@@ -1354,28 +1366,33 @@
       g.flap.style.zIndex = turn > 90 || into < 1 ? 1 : 4; g.front.style.zIndex = go < 1 ? 1 : 3;
       g.seal.style.transform = `translate(-50%,-50%) scale(${seal ? 1 + 2.8 * Math.pow(seal - 1, 3) + 1.8 * Math.pow(seal - 1, 2) : 0})`;
     }
-    function play(forward, done) {
-      buildStage(); draw(forward ? 0 : END); form.classList.add('is-away'); playing = true;
-      let t = forward ? 0 : END, last = performance.now(), mailed = false;
+    // gate: undefined while we wait for the answer, then true or false
+    function play(from, to, done, gate) {
+      buildStage(); draw(from); form.classList.add('is-away'); playing = true;
+      const forward = to > from;
+      let t = from, last = performance.now();
       requestAnimationFrame(function frame(now) {
         t += Math.min(.05, Math.max(0, (now - last) / 1000)) * (forward ? 1 : -1.7); last = now;
+        const answer = gate ? gate() : true;
+        if (forward && t >= FLY && answer !== true) t = FLY;                                                // the closed envelope waits here
         draw(Math.min(END, Math.max(0, t)));
-        if (forward && !mailed && t >= FLY) { mailed = true; openMail(); }
-        if (forward ? t < END : t > 0) return requestAnimationFrame(frame);
-        playing = false; stage.el.remove(); done();
+        if (forward && t === FLY && answer === false) { stage.el.remove(); return done(false); }
+        if (forward ? t < to : t > to) return requestAnimationFrame(frame);
+        playing = false; stage.el.remove(); done(true);
       });
     }
     function showAfter() {
-      form.classList.add('is-away'); after.hidden = false;
+      form.classList.add('is-away'); after.hidden = false; document.getElementById('letter-to').textContent = value('email');
       const box = post.getBoundingClientRect(), middle = (Math.max(box.top, 70) + Math.min(box.bottom, window.innerHeight)) / 2 - box.top;
       after.style.top = `${Math.max(0, Math.min(middle - after.offsetHeight / 2, box.height - after.offsetHeight))}px`;
       after.focus({ preventScroll: true });
     }
     const showForm = () => { form.classList.remove('is-away'); send.focus({ preventScroll: true }); };
+    const failed = () => { showForm(); error.textContent = 'Your letter didn’t go out. Try again, or use your email app.'; viaMail.hidden = false; };
 
     form.addEventListener('submit', e => {
       e.preventDefault();
-      if (playing || form.classList.contains('is-away')) return;
+      if (playing || sending || form.classList.contains('is-away')) return;
       const wrong = [
         ['name', !value('name'), 'Fill in your name.'],
         ['what', isElse() && !value('what'), 'Fill in what you are looking for.'],
@@ -1387,14 +1404,18 @@
         error.textContent = wrong[2]; el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'letter-error'); el.focus();
         return;
       }
-      document.activeElement?.blur();
-      if (still.matches) { openMail(); showAfter(); } else play(true, showAfter);
+      document.activeElement?.blur(); error.textContent = ''; viaMail.hidden = true;
+      if (still.matches) {
+        sending = true; send.textContent = 'Sending…';
+        deliver().then(ok => { sending = false; send.textContent = 'Send the letter'; if (ok) showAfter(); else failed(); });
+        return;
+      }
+      let answer;
+      deliver().then(ok => { answer = ok; });
+      play(0, END, ok => { if (ok) showAfter(); else play(FLY, 0, failed); }, () => answer);
     });
-    document.getElementById('letter-back').addEventListener('click', () => { after.hidden = true; if (still.matches) showForm(); else play(false, showForm); });
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(text()); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copying didn’t work'; }
-      setTimeout(() => { copy.textContent = 'Copy the letter'; }, 2500);
-    });
+    document.getElementById('letter-back').addEventListener('click', () => { after.hidden = true; if (still.matches) showForm(); else play(END, 0, showForm); });
+    viaMail.addEventListener('click', openMail);
   }
 
   // ─── THE TERRIBLE FORM: falls apart while you scroll, and what is left becomes the letter ─

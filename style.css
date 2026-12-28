@@ -1796,6 +1796,7 @@ a:focus-visible, button:focus-visible {
 .blank-lines::after { white-space: pre-wrap; overflow-wrap: anywhere; } .blank-lines > textarea { height: 100%; resize: none; overflow: hidden; overflow-wrap: anywhere; }
 .letter-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 28px; }
 .letter-send .btn { transition-property: transform, background-color, box-shadow; min-height: 48px; padding-inline: 28px; font-size: 1rem; }
+.letter-trap { display: none; }
 .letter-error { margin: 0; color: #F87171; font-size: var(--fs-p); }
 .letter-after { position: absolute; inset: 0 0 auto; display: grid; gap: 12px; outline: 0; animation: letter-after .4s var(--ease-out); }
 .letter-after[hidden] { display: none; } .letter-after .sheet-links { margin-top: 0; padding-top: 6px; }

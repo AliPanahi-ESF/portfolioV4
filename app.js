@@ -497,6 +497,9 @@
     return card;
   }
 
+  // phones: the pages of the projects stack, and a page pins when its bottom is in view
+  new ResizeObserver(() => { const c = grid.firstElementChild; if (c) grid.style.setProperty('--card', c.offsetHeight + 'px'); }).observe(grid);
+
   function renderProjects(filter = 'all') {
     grid.innerHTML = '';
     const filtered = filter === 'all'
@@ -764,11 +767,23 @@
     const stage = root.querySelector('.look-stage'), view = root.querySelector('.look-view'), track = root.querySelector('.look-track');
     const notes = [...root.querySelectorAll('.look-note')], dots = [...root.querySelectorAll('.look-dots i')];
     const n = look.steps.length;
-    const perStep = look.type === 'site' ? .85 : .75;       // screens of scroll per note
-    let target = 0, shown = 0, raf = 0;
-    const length = () => n * perStep * caseScroller.clientHeight;
+    let target = 0, shown = 0, raf = 0, live = false, wide = 0, high = 0;
+    const length = () => n * (caseIsPinned() ? (look.type === 'site' ? .85 : .75) : .5) * high;       // screens of scroll per note
+    // phones: the picture on top, one note under it. Not on very low screens: there you swipe by hand
+    function fitPhone() {
+      root.classList.remove('is-live');
+      if (caseIsPinned()) return true;
+      if (reduceMotion) return false;
+      root.classList.add('is-live');
+      const bar = drawer.querySelector('.drawer-header').offsetHeight, room = high - bar - 16, side = root.querySelector('.look-side').offsetHeight;
+      let tall = room;
+      if (look.type === 'slides') tall = Math.min(room, side + 28 + Math.max(...[...track.querySelectorAll('img')].map(im => (view.clientWidth - 28) * (im.naturalWidth ? im.naturalHeight / im.naturalWidth : .6))));
+      if (tall - side < 170) { root.classList.remove('is-live'); return false; }
+      stage.style.setProperty('--tall', Math.min(tall, 860) + 'px'); stage.style.setProperty('--at', bar + 8 + Math.max(0, room - Math.min(tall, 860)) / 2 + 'px');
+      return true;
+    }
     function paint() {
-      if (!caseIsPinned()) { track.style.transform = ''; return; }
+      if (!live) { track.style.transform = ''; return; }
       let active;
       if (look.type === 'slides') {
         const at = Math.min(n - .001, shown * n), i = Math.floor(at), f = at - i;
@@ -800,14 +815,17 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ask = () => { if (!raf) raf = requestAnimationFrame(loop); };
     function layout() {
-      root.style.height = caseIsPinned() ? stage.offsetHeight + length() + 'px' : '';
+      wide = window.innerWidth; high = caseScroller.clientHeight;
+      live = fitPhone();
+      root.style.height = live ? stage.offsetHeight + length() + 'px' : '';
       read(); shown = target; paint();
     }
-    track.querySelectorAll('img').forEach(im => im.addEventListener('load', layout));
+    const resized = () => { if (caseIsPinned() || window.innerWidth !== wide || caseScroller.clientHeight === high) layout(); };      // not when a phone hides its address bar
+    track.querySelectorAll('img').forEach(im => { if (!caseIsPinned()) im.loading = 'eager'; im.addEventListener('load', layout); });
     if (track.tagName === 'IMG') track.addEventListener('load', layout);
     caseScroller.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', layout);
-    caseCleanup.push(() => { cancelAnimationFrame(raf); caseScroller.removeEventListener('scroll', ask); window.removeEventListener('resize', layout); });
+    window.addEventListener('resize', resized);
+    caseCleanup.push(() => { cancelAnimationFrame(raf); caseScroller.removeEventListener('scroll', ask); window.removeEventListener('resize', resized); });
     layout();
   }
 
@@ -1048,7 +1066,7 @@
       <section class="story" aria-label="How I got there">
         <div class="sheet story-stage">
           <div class="story-panels">
-            ${items.map((s, i) => `<article class="story-panel${s.tiles || s.morph || s.motion ? ' story-panel-full' : ''}${i ? '' : ' is-active'}" id="story-panel-${i}" role="tabpanel" aria-labelledby="story-tab-${i}"><p class="story-kicker">${tabLabel(s.title)}</p>${buildPanel(s)}</article>`).join('')}
+            ${items.map((s, i) => `<article class="story-panel${s.tiles || s.morph || s.motion ? ' story-panel-full' : ''}${i ? '' : ' is-active'}" id="story-panel-${i}" role="tabpanel" aria-labelledby="story-tab-${i}"><p class="story-kicker">${tabLabel(s.title)}</p>${buildPanel(s)}${i < items.length - 1 ? `<button type="button" class="story-next" data-i="${i + 1}"><span>Next</span> ${tabLabel(items[i + 1].title)}</button>` : ''}</article>`).join('')}
           </div>
           <div class="story-tabs" role="tablist" aria-label="Steps">
             ${items.map((s, i) => `<button type="button" class="story-tab${i ? '' : ' is-active'}" role="tab" id="story-tab-${i}" aria-controls="story-panel-${i}" aria-selected="${!i}" data-i="${i}">${tabLabel(s.title)}<span class="story-tab-bar"></span></button>`).join('')}
@@ -1081,7 +1099,7 @@
     }
     function update() {
       raf = 0;
-      if (!caseIsPinned()) { setActive(0); return; }
+      if (!caseIsPinned()) return;
       const stick = parseFloat(getComputedStyle(stage).top) || 0;
       const scrolled = Math.max(0, stick - (root.getBoundingClientRect().top - caseScroller.getBoundingClientRect().top));
       const at = scrolled / step();
@@ -1091,8 +1109,53 @@
       if (morph) morph(i === scene, clamp01((at - starts[scene]) / (starts[scene + 1] - starts[scene])));
     }
     const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
-    function layout() { root.style.height = caseIsPinned() ? stage.offsetHeight + starts[n] * step() + 'px' : ''; current = -1; update(); }
+    // phones: every step is a page. Swipe, tap a tab, or tap "Next" at the end of a page
+    const rail = root.querySelector('.story-panels'), calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let railRaf = 0, rest = 0, settled = 0;
+    const page = () => rail.scrollLeft / Math.max(1, rail.clientWidth);
+    const tallOf = i => panels[Math.max(0, Math.min(n - 1, i))].offsetHeight;
+    function slide() {
+      railRaf = 0;
+      if (caseIsPinned()) return;
+      const p = page();
+      setActive(Math.max(0, Math.min(n - 1, Math.round(p))));
+      if (!calm) panels.forEach((el, k) => el.style.setProperty('--d', Math.max(-1, Math.min(1, k - p)).toFixed(3)));
+      rail.style.height = Math.max(tallOf(Math.floor(p + .01)), tallOf(Math.ceil(p - .01))) + 'px';
+      clearTimeout(rest); rest = setTimeout(settle, 130);
+    }
+    function settle() {
+      if (caseIsPinned()) return;
+      if (Math.abs(page() - current) > .02) { rest = setTimeout(settle, 130); return; }
+      rail.style.height = tallOf(current) + 'px';
+      const lost = panels[settled].contains(document.activeElement);
+      panels.forEach((p, k) => { p.inert = k !== current; });
+      if (current === settled) return;
+      settled = current;
+      if (lost) tabs[current].focus({ preventScroll: true });
+      const top = root.getBoundingClientRect().top - caseScroller.getBoundingClientRect().top - drawer.querySelector('.drawer-header').offsetHeight;
+      if (top < -4) caseScroller.scrollTo({ top: caseScroller.scrollTop + top, behavior: calm ? 'instant' : 'smooth' });      // a new page starts at its top
+    }
+    function turnTo(i) {
+      const w = rail.clientWidth;
+      if (Math.abs(i - current) > 1) rail.scrollTo({ left: (i + (i > current ? -1 : 1)) * w, behavior: 'instant' });      // far away: don't run past all pages
+      rail.scrollTo({ left: i * w, behavior: calm ? 'instant' : 'smooth' });
+    }
+    rail.addEventListener('scroll', () => { if (!railRaf) railRaf = requestAnimationFrame(slide); }, { passive: true });
+    root.querySelectorAll('.story-next').forEach(b => b.addEventListener('click', () => turnTo(+b.dataset.i)));
+    const grow = new ResizeObserver(() => { if (!caseIsPinned() && Math.abs(page() - current) < .02) rail.style.height = tallOf(current) + 'px'; });
+    panels.forEach(p => grow.observe(p));
+
+    function layout() {
+      const pinned = caseIsPinned(), keep = Math.max(0, current);
+      root.style.height = pinned ? stage.offsetHeight + starts[n] * step() + 'px' : '';
+      root.classList.toggle('is-swipe', !pinned);
+      current = -1;
+      if (pinned) { rail.style.height = ''; rail.scrollLeft = 0; panels.forEach(p => { p.inert = false; p.style.removeProperty('--d'); }); update(); return; }
+      tabs.forEach(t => t.style.setProperty('--p', 1));
+      rail.scrollTo({ left: keep * rail.clientWidth, behavior: 'instant' }); settled = keep; slide();
+    }
     tabs.forEach((t, i) => t.addEventListener('click', () => {
+      if (!caseIsPinned()) { turnTo(i); return; }
       const stick = parseFloat(getComputedStyle(stage).top) || 0;
       caseScroller.scrollTo({ top: root.getBoundingClientRect().top - caseScroller.getBoundingClientRect().top + caseScroller.scrollTop - stick + (starts[i] + (i === scene ? .9 * (starts[i + 1] - starts[i]) : 0)) * step() + 2, behavior: 'smooth' });
     }));
@@ -1103,7 +1166,7 @@
     });
     caseScroller.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', layout);
-    caseCleanup.push(() => { cancelAnimationFrame(raf); caseScroller.removeEventListener('scroll', ask); window.removeEventListener('resize', layout); });
+    caseCleanup.push(() => { cancelAnimationFrame(raf); cancelAnimationFrame(railRaf); clearTimeout(rest); grow.disconnect(); caseScroller.removeEventListener('scroll', ask); window.removeEventListener('resize', layout); });
     layout();
   }
 
@@ -1190,6 +1253,7 @@
       </section>` : ''}
 
       <button type="button" class="sheet case-next">
+        <span class="case-next-image"><img src="${next.cardImage}" alt="" loading="lazy" /></span>
         <span class="case-next-label">Next project</span>
         <span class="case-next-name"><span class="case-name">${nextName}</span><span class="sheet-p">${nextWhat}</span></span>
       </button>

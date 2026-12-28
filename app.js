@@ -675,7 +675,6 @@
     let raf = 0;
     function tick() {
       raf = 0;
-      if (window.innerWidth <= 960) return;      // phones: text is simply there, as in About
       const vh = window.innerHeight;
       const left = document.documentElement.scrollHeight - vh - window.scrollY;   // scroll that remains
       let moving = false;
@@ -919,12 +918,14 @@
       if (busy || mouse !== null) ask();
     }
     const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
-    tile.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse' || !tile.classList.contains('is-big') && caseIsPinned()) return;
+    let letGo = 0;
+    const bend = e => {
+      if (!tile.classList.contains('is-big') && caseIsPinned()) return;
       const box = el.getBoundingClientRect();
-      mouse = (e.clientY - box.top) * el.clientHeight / box.height; tryTag.classList.add('is-done'); ask();
-    });
-    tile.addEventListener('pointerleave', () => { mouse = null; ask(); });
+      mouse = (e.clientY - box.top) * el.clientHeight / box.height; tryTag.classList.add('is-done'); clearTimeout(letGo); ask();
+    };
+    tile.addEventListener('pointermove', bend); tile.addEventListener('pointerdown', bend);
+    tile.addEventListener('pointerleave', e => { clearTimeout(letGo); letGo = setTimeout(() => { mouse = null; ask(); }, e.pointerType === 'mouse' ? 0 : 900); });   // after a tap it stays bent for a moment
     rows.forEach((r, i) => place(r, i, 0));
     return {
       el,
@@ -1423,7 +1424,7 @@
   (function () {
     const post = document.getElementById('post');
     if (!post || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // then the letter is just there
-    const main = post.parentElement, letter = document.getElementById('letter'), send = document.getElementById('contact-submit');
+    const pin = post.parentElement, main = pin.parentElement, sheet = main.parentElement, side = sheet.querySelector('.sheet-side'), title = side.querySelector('.sheet-title'), letter = document.getElementById('letter'), send = document.getElementById('contact-submit');
     // [label, kind, wide, only on wide screens, name of the blank it turns into]
     const FIELDS = [
       ['Title', 'pick', 0, 1], ['First name', '', 0, 0, 'name'], ['Middle name'],
@@ -1451,9 +1452,12 @@
     let room = 1, stick = 0, pad = 0, cur = 0, busy = false, last = 0, kept = false;
 
     function measure() {
+      const small = window.innerWidth <= 960;                                                                          // phones: the title is pinned together with the form
+      if (small !== (title.parentElement === pin)) { if (small) pin.prepend(title); else side.prepend(title); }
+      sheet.classList.toggle('is-one', small);
       const css = getComputedStyle(main);
-      pad = parseFloat(css.paddingTop); stick = parseFloat(getComputedStyle(post).top);
-      room = Math.max(1, main.clientHeight - pad - parseFloat(css.paddingBottom) - post.offsetHeight);
+      pad = parseFloat(css.paddingTop); stick = parseFloat(getComputedStyle(pin).top);
+      room = Math.max(1, main.clientHeight - pad - parseFloat(css.paddingBottom) - pin.offsetHeight);
       mess.style.display = ''; all.forEach(b => { b.style.transform = ''; b.style.visibility = ''; });
       const p0 = post.getBoundingClientRect();
       stay.forEach(b => {
@@ -1461,7 +1465,7 @@
         const from = box.getBoundingClientRect(), own = b.getBoundingClientRect(), to = b.goal.getBoundingClientRect();
         b.path = { ox: own.left - p0.left, oy: own.top - p0.top, a: [from.left - p0.left, from.top - p0.top, from.width, from.height], b: [to.left - p0.left, to.top - p0.top, to.width, to.height] };
       });
-      junk.forEach((b, i) => { const r = b.getBoundingClientRect(); b.fall = window.innerHeight - stick - (r.top - p0.top) + 60; b.start = .05 + .4 * ((i * 7) % junk.length) / junk.length; b.turn = (i % 2 ? 1 : -1) * (14 + (i * 5) % 17); });
+      junk.forEach((b, i) => { const r = b.getBoundingClientRect(); b.fall = window.innerHeight - stick - post.offsetTop - (r.top - p0.top) + 60; b.start = .05 + .4 * ((i * 7) % junk.length) / junk.length; b.turn = (i % 2 ? 1 : -1) * (14 + (i * 5) % 17); });
     }
     function render(p) {
       const at = (a, b) => clamp01((p - a) / (b - a));
@@ -1563,23 +1567,41 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktop = () => window.innerWidth > 960;
     // scroll length, in screens: intro, settle, then one per step
-    const INTRO = reduce ? 0 : 1.1, SETTLE = reduce ? 0 : 0.35, STEP = 1.2;
+    let INTRO = reduce ? 0 : 1.1, SETTLE = reduce ? 0 : 0.35, STEP = 1.2;
+    let mode = 'still', unit = 1, high = 0, photo = 0, TOP = 20;       // wide, phone, or still (it doesn't fit, or less motion is asked for)
     let target = 0, shown = 0, current = -1, raf = 0;
 
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const inOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const out = t => 1 - Math.pow(1 - t, 3);
-    const total = () => (INTRO + SETTLE + n * STEP) * window.innerHeight;
+    const total = () => (INTRO + SETTLE + n * STEP) * unit;
 
     let lean = 0;
     const bigs = stage.querySelectorAll('.ab-big');
+    function setMode() {
+      rights.forEach(el => { el.style.top = ''; });
+      stage.classList.remove('is-pinned');
+      if (desktop()) { mode = 'wide'; unit = window.innerHeight; if (!reduce) { INTRO = 1.1; SETTLE = .35; STEP = 1.2; } return; }
+      mode = 'still';
+      if (reduce) return;
+      stage.classList.add('is-pinned');
+      high = sticky.offsetHeight;
+      const pad = parseFloat(getComputedStyle(lefts[0]).paddingLeft), text = Math.max(...lefts.map((el, k) => el.offsetHeight + 18 + rights[k].offsetHeight));
+      photo = Math.min(high * .46, sticky.offsetWidth - 2 * pad, high - TOP - 20 - text - 20);
+      if (photo < 96) { stage.classList.remove('is-pinned'); return; }
+      mode = 'phone'; unit = high; INTRO = .9; SETTLE = .3; STEP = .85;
+      const top = TOP + photo + 20;
+      stage.style.setProperty('--ph', photo + 'px'); stage.style.setProperty('--pw', Math.min(Math.max(photo * 1.05, 150), sticky.offsetWidth - 2 * pad) + 'px'); stage.style.setProperty('--top', top + 'px');
+      rights.forEach((el, k) => { el.style.top = top + lefts[k].offsetHeight + 18 + 'px'; });
+    }
     function layout() {
+      setMode();
       lean = bigs.length === 2 ? (bigs[0].offsetWidth - bigs[1].offsetWidth) / 2 : 0;
-      stage.style.height = desktop() ? (sticky.offsetHeight + total()) + 'px' : 'auto';
+      stage.style.height = mode !== 'still' ? (sticky.offsetHeight + total()) + 'px' : 'auto';
       readTarget(); shown = target; paint();
     }
     function readTarget() {
-      if (!desktop()) { target = 0; return; }
+      if (mode === 'still') { target = 0; return; }
       const stuckAt = parseFloat(getComputedStyle(sticky).top) || 0;
       target = clamp((stuckAt - stage.getBoundingClientRect().top) / total(), 0, 1);
     }
@@ -1590,12 +1612,12 @@
       dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
     }
     function paint() {
-      if (!desktop()) { sticky.removeAttribute('style'); shots.forEach(el => el.removeAttribute('style')); stage.querySelectorAll('.ab-title,.ab-sum,.ab-cell').forEach(el => { el.style.removeProperty('--t'); el.style.removeProperty('--y'); }); return; }
-      const screens = shown * total() / window.innerHeight;
+      if (mode === 'still') { sticky.removeAttribute('style'); shots.forEach(el => el.removeAttribute('style')); stage.querySelectorAll('.ab-title,.ab-sum,.ab-cell').forEach(el => { el.style.removeProperty('--t'); el.style.removeProperty('--y'); }); return; }
+      const screens = shown * total() / unit, phone = mode === 'phone';
       const e = INTRO ? inOut(clamp(screens / INTRO, 0, 1)) : 1;
       const s = SETTLE ? out(clamp((screens - INTRO) / SETTLE, 0, 1)) : 1;
-      const sc = (.42 + e * .88) - s * .30;            // small -> big -> final size
-      const ty = -s * 16;                              // the photo starts between the two words, on their line
+      const sc = phone ? (.36 + e * .76) - s * .12 : (.42 + e * .88) - s * .30;            // small -> big -> final size
+      const ty = phone ? s * (TOP + photo / 2 - high / 2) : -s * 16;                              // the photo starts between the two words, on their line
       const sx = lean * (1 - e);                       // "Panahi" is longer than "Ali": shift so the whole line is centered
       const ry = (1 - e) * 38;
       const wx = e * window.innerWidth * .62;
@@ -1606,6 +1628,7 @@
       sticky.style.setProperty('--ry', ry.toFixed(2) + 'deg');
       sticky.style.setProperty('--wx', wx.toFixed(1) + 'px');
       sticky.style.setProperty('--wo', wo.toFixed(3));
+      if (phone) sticky.style.setProperty('--wy', (sc * photo / 2 + 14).toFixed(1) + 'px');       // the photo pushes the two words apart
       sticky.style.setProperty('--g', s.toFixed(3));
       // text follows the scroll: each piece fades in on its own stretch of the step
       const into = screens - INTRO - SETTLE * 0.4;
@@ -1662,7 +1685,8 @@
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
     window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('resize', layout);
+    let wide = window.innerWidth;
+    window.addEventListener('resize', () => { if (desktop() || window.innerWidth !== wide) { wide = window.innerWidth; layout(); } });   // not when a phone hides its address bar
     [lefts, rights].forEach(list => list.forEach(el => el.classList.remove('is-active')));
     layout();
     if (document.fonts) document.fonts.ready.then(layout);   // word widths change once the font is in

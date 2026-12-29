@@ -1,0 +1,5 @@
+# Everyone is welcome, also AI assistants
+User-agent: *
+Allow: /
+
+Sitemap: https://alipanahi.com/sitemap.xml

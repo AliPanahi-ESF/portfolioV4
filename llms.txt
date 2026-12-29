@@ -1,0 +1,23 @@
+# Ali Panahi
+
+> Ali Panahi is a design engineer and UX/UI designer in Eindhoven, the Netherlands. Ali makes complex products simple and clear, and codes the designs too (React, Next.js, Shopify). Ali is looking for a full-time role in the Netherlands from the end of February 2027.
+
+- Languages: English, Persian and Dutch (B1)
+- Education: Master of Applied IT (until February 2027) and BSc in ICT, Fontys University of Applied Sciences
+- Award: winner of the Dutch Design Charrette 2024, Johan Cruyff Foundation
+- Contact: the form on https://alipanahi.com/#contact, or https://www.linkedin.com/in/alipanahi090/
+- Results marked with "~" or "estimate" are estimates by Ali, not measurements
+
+## Case studies
+
+- [ASML: a New User Interface and Design System for Machine Software](https://alipanahi.com/work/asml/): How I designed a new user interface and design system for ASML's internal machine software: 15+ interviews, three rounds of testing on site and a React proof of concept. Role: UX/UI Engineer (Graduation Internship). Sep 2024 – Feb 2025.
+- [FORSEE: a Nurse Dashboard for Contactless Patient Monitoring](https://alipanahi.com/work/forsee/): A camera measures heart rate and breathing without wires. I built the backend, and now I'm designing the dashboard with nurses at Catharina Ziekenhuis in Eindhoven. Role: UX/UI Designer & Developer (Graduation Project). Feb 2026 – Present.
+- [BeterZorg: Brand identity and website for a physiotherapy clinic](https://alipanahi.com/work/beterzorg/): A new logo, brand and website for BeterZorg, a physiotherapy clinic in Eindhoven. The logo comes from one idea: a spine that becomes a person moving. Role: Brand and UX/UI Designer · Methodila (Self-Employed). Aug 2026 – Present.
+- [The Matcha Society: Shopify Store Redesign](https://alipanahi.com/work/matcha-society/): I redesigned the Shopify store of The Matcha Society, a café in Maastricht, so it feels like the café, and built it so the owners can change it without touching code. Role: UX/UI Designer · Methodila (Self-Employed). Feb 2025 – Present.
+- [Edorado 8S: an Electric Boat Dashboard](https://alipanahi.com/work/edorado/): I observed pilots on the water, then redesigned the dashboard of an electric boat for speed and direct sunlight: high contrast, larger touch targets, Day and Night mode. Role: UX/UI Designer (Internship). Sep 2023 – Feb 2024.
+
+## More
+
+- [Home page with skills and experience](https://alipanahi.com/)
+- [Resume (PDF)](https://alipanahi.com/assets/docs/Ali_Panahi_CV.pdf)
+- [Code on GitHub](https://github.com/AliPanahi-ESF)

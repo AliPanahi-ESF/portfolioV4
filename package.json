@@ -2,6 +2,8 @@
   "name": "portfolio",
   "version": "1.0.0",
   "scripts": {
-    "build": "mkdir -p dist && cp -r assets app.js projects-data.js style.css index.html lab1.html dist/"
+    "pages": "node tools/build-pages.mjs",
+    "lock": "node tools/lock-pictures.mjs",
+    "build": "mkdir -p dist && cp -r assets work app.js case-pages.js projects-data.js style.css index.html lab1.html 404.html robots.txt sitemap.xml llms.txt dist/"
   }
 }

@@ -1,10 +1,13 @@
 // projects-data.js — Ali Panahi Portfolio
 // To add a new project, append one object to the PROJECTS array.
 // The portfolio automatically renders it everywhere — cards, filters, drawer.
+// Pictures in /assets/locked/ need the password: see tools/lock-pictures.mjs
+// After every change run: npm run pages   (it rewrites the pages in work/, the sitemap and llms.txt)
 
 const PROJECTS = [
   {
     "id": "asml",
+    "seo": {"title": "ASML case study: one interface for 5+ machine tools | Ali Panahi", "description": "How I designed a new user interface and design system for ASML's internal machine software: 15+ interviews, three rounds of testing on site and a React proof of concept."},
     "category": [
       "ux-ui",
       "design-systems"
@@ -23,8 +26,8 @@ const PROJECTS = [
       "Design Systems",
       "Front-End"
     ],
-    "cardImage": "assets/images/opt/asml-mockup.webp",
-    "heroImage": "assets/images/opt/asml-mockup.webp",
+    "cardImage": "/assets/locked/asml-mockup",
+    "heroImage": "/assets/locked/asml-mockup",
     "stats": [
       {
         "value": "5+",
@@ -61,11 +64,11 @@ const PROJECTS = [
         "type": "image-pair",
         "images": [
           {
-            "src": "assets/images/opt/asml-affinity-map.webp",
+            "src": "/assets/locked/asml-affinity-map",
             "caption": "Affinity map of the operators&rsquo; pain points"
           },
           {
-            "src": "assets/images/opt/asml-persona.webp",
+            "src": "/assets/locked/asml-persona",
             "caption": "One of the three personas, based on the interviews"
           }
         ],
@@ -76,7 +79,7 @@ const PROJECTS = [
         "content": "Before the visual design, I mapped the user flows of operators and engineers. Based on these flows I designed a modular layout that shows error details in context, at the place where the error occurs.",
         "type": "image",
         "image": {
-          "src": "assets/images/opt/asml-user-flow.webp",
+          "src": "/assets/locked/asml-user-flow",
           "caption": "The new user flow for operators and engineers"
         },
         "highlight": "The user flows showed that operators needed separate PDF diagrams to understand errors. I moved that information into the interface."
@@ -126,19 +129,19 @@ const PROJECTS = [
       "label": "The new user interface",
       "steps": [
         {
-          "src": "assets/videos/ui-demo.webp",
+          "src": "/assets/locked/asml-ui-demo",
           "alt": "Demo of the new ASML interface with collapsible panels",
           "title": "One workspace for the whole task",
           "text": "Steps, status and instructions are visible together. Users can collapse and resize panels, and navigate with the keyboard when they wear gloves."
         },
         {
-          "src": "assets/videos/design-system.webp",
+          "src": "/assets/locked/asml-design-system",
           "alt": "The component library in Figma",
           "title": "Reusable components",
           "text": "The component library in Figma covers the interface patterns that all tools share."
         },
         {
-          "src": "assets/images/opt/asml-layout-design.webp",
+          "src": "/assets/locked/asml-layout-design",
           "alt": "The layout every tool follows",
           "title": "A consistent layout",
           "text": "System status at the top, navigation on the left, and the main task in the centre of every tool."
@@ -148,6 +151,7 @@ const PROJECTS = [
   },
   {
     "id": "forsee",
+    "seo": {"title": "FORSEE case study: a dashboard for nurses | Ali Panahi", "description": "A camera measures heart rate and breathing without wires. I built the backend, and now I'm designing the dashboard with nurses at Catharina Ziekenhuis in Eindhoven."},
     "category": [
       "ux-ui"
     ],
@@ -165,8 +169,8 @@ const PROJECTS = [
       "UI Design",
       "Front-End"
     ],
-    "cardImage": "assets/images/opt/forsee-card-scene.webp",
-    "heroImage": "assets/images/opt/forsee-hero.webp",
+    "cardImage": "/assets/images/opt/forsee-card-scene.webp",
+    "heroImage": "/assets/images/opt/forsee-hero.webp",
     "stats": [
       {
         "value": "6&ndash;10h",
@@ -203,7 +207,7 @@ const PROJECTS = [
         "content": "I started with stakeholder interviews: the PhD researcher who leads the next phase, the hospital&rsquo;s IT engineer, my coach and a nurse practitioner. After a company visit in October we changed the scope. Instead of continuous heart-rate graphs, we chose a glanceable overview that supports the existing spot checks. Then I did desk research on earlier Dutch nursing studies, interviewed a care-path designer, and shadowed five nurses during a morning shift in November.",
         "type": "image",
         "image": {
-          "src": "assets/images/opt/forsee-metro.webp",
+          "src": "/assets/images/opt/forsee-metro.webp",
           "caption": "Journey map of a nurse&rsquo;s current shift, based on shadowing and interviews"
         },
         "highlight": "Key insight: the ward&rsquo;s spot-check monitor already sends vital signs to the patient record. FORSEE should support the hours between rounds, not replace the rounds."
@@ -213,7 +217,7 @@ const PROJECTS = [
         "content": "Before designing any screens, I mapped the care path in a service blueprint: the nurses&rsquo; actions, the touchpoints they use, and the systems behind them. FORSEE sits next to the spot-check monitor and the patient record, and only reads data from them.",
         "type": "image",
         "image": {
-          "src": "assets/images/opt/forsee-blueprint.webp",
+          "src": "/assets/images/opt/forsee-blueprint.webp",
           "caption": "Service blueprint of the care path with FORSEE, from the station overview to the medication round"
         },
         "highlight": "Hospital stakeholders asked for measurable results. That gave me success metrics such as fewer tab switches and fewer unnecessary wake-ups at night."
@@ -223,7 +227,7 @@ const PROJECTS = [
         "content": "Four nurses went through a 24-hour shift on an A2 board with four scenarios: handover, scheduled rounds, the hours between rounds, and the night. For each scenario they prioritised which information they need, how it should be presented, and which screen they would check first. For the first two scenarios, all four made the same choices.",
         "type": "image",
         "image": {
-          "src": "assets/images/opt/forsee-workshop-board.webp",
+          "src": "/assets/images/opt/forsee-workshop-board.webp",
           "caption": "Workshop 1 board, anonymised: information needs prioritised per scenario"
         },
         "highlight": "One nurse said: if you show it, we feel we have to act on it. That&rsquo;s why the night view stays quiet unless a patient is at risk."
@@ -269,7 +273,7 @@ const PROJECTS = [
       "type": "walk",
       "label": "One day on the ward",
       "alt": "Storyboard of one day on the ward with FORSEE, in five scenes",
-      "src": "assets/images/opt/forsee-scenes.webp",
+      "src": "/assets/images/opt/forsee-scenes.webp",
       "w": 2360,
       "h": 734,
       "steps": [
@@ -298,6 +302,7 @@ const PROJECTS = [
   },
   {
     "id": "beterzorg",
+    "seo": {"title": "BeterZorg: brand and website for a physio clinic | Ali Panahi", "description": "A new logo, brand and website for BeterZorg, a physiotherapy clinic in Eindhoven. The logo comes from one idea: a spine that becomes a person moving."},
     "category": ["brand-web", "ux-ui"],
     "categoryLabel": "Brand &middot; Web",
     "title": "BeterZorg: Brand identity and website for a physiotherapy clinic",
@@ -308,23 +313,23 @@ const PROJECTS = [
     "client": "BeterZorg Fysiotherapie &middot; Eindhoven",
     "isConfidential": false,
     "tools": ["Brand Identity", "UI Design", "Front-End"],
-    "cardImage": "assets/images/beterzorg/street.webp",
-    "heroImage": "assets/images/beterzorg/street.webp",
+    "cardImage": "/assets/images/beterzorg/street.webp",
+    "heroImage": "/assets/images/beterzorg/street.webp",
     "stats": [], "summary": "",
-    "film": {"src": "assets/videos/beterzorg-film.mp4?v=2", "poster": "assets/images/beterzorg/film-poster.webp", "alt": "Brand film: the spine in the logo becomes a moving person, followed by the colours, figures, print work, clinic and website"},
+    "film": {"src": "/assets/videos/beterzorg-film.mp4?v=2", "poster": "/assets/images/beterzorg/film-poster.webp", "alt": "Brand film: the spine in the logo becomes a moving person, followed by the colours, figures, print work, clinic and website"},
     "sections": [
       {"title": "Brand", "type": "tiles", "rows": "1.2fr 1fr", "tiles": [
-        {"img": "assets/images/beterzorg/board-logo.webp", "alt": "The logo and the icon: a spine that becomes a person moving", "wide": true, "col": 9},
-        {"img": "assets/images/beterzorg/poster.webp", "alt": "Poster, 50 by 70 cm", "bg": "#D86A46", "sheet": true, "col": 3, "tall": true},
-        {"img": "assets/images/beterzorg/board-colour.webp", "alt": "Colours, typography and pattern", "wide": true, "col": 5, "at": "0% 50%"},
-        {"img": "assets/images/beterzorg/card.webp", "alt": "Business card with the new logo (AI-generated mockup)", "col": 4, "at": "38% 50%"}]},
+        {"img": "/assets/images/beterzorg/board-logo.webp", "alt": "The logo and the icon: a spine that becomes a person moving", "wide": true, "col": 9},
+        {"img": "/assets/images/beterzorg/poster.webp", "alt": "Poster, 50 by 70 cm", "bg": "#D86A46", "sheet": true, "col": 3, "tall": true},
+        {"img": "/assets/images/beterzorg/board-colour.webp", "alt": "Colours, typography and pattern", "wide": true, "col": 5, "at": "0% 50%"},
+        {"img": "/assets/images/beterzorg/card.webp", "alt": "Business card with the new logo (AI-generated mockup)", "col": 4, "at": "38% 50%"}]},
       {"title": "Clinic", "type": "tiles", "rows": "1fr 1fr", "tiles": [
-        {"img": "assets/images/beterzorg/street.webp", "alt": "The new sign on the front of the clinic (AI-generated mockup)", "wide": true, "col": 8, "tall": true, "at": "62% 50%", "tag": "AI-generated mockups"},
-        {"img": "assets/images/beterzorg/reception.webp", "alt": "Logo on the wall of the reception (AI-generated mockup)", "col": 4, "at": "84% 50%"},
-        {"img": "assets/images/beterzorg/uniform.webp", "alt": "Uniform with the white logo (AI-generated mockup)", "col": 4, "at": "50% 68%"}]},
+        {"img": "/assets/images/beterzorg/street.webp", "alt": "The new sign on the front of the clinic (AI-generated mockup)", "wide": true, "col": 8, "tall": true, "at": "62% 50%", "tag": "AI-generated mockups"},
+        {"img": "/assets/images/beterzorg/reception.webp", "alt": "Logo on the wall of the reception (AI-generated mockup)", "col": 4, "at": "84% 50%"},
+        {"img": "/assets/images/beterzorg/uniform.webp", "alt": "Uniform with the white logo (AI-generated mockup)", "col": 4, "at": "50% 68%"}]},
       {"title": "Website", "type": "morph", "scroll": 2.6, "alt": "The current home page comes apart. Its line \"Herstel begint hier, samen met ons\" loses three words and becomes the headline of my redesign: \"Herstel begint samen.\"", "morph": {
-        "old": ["assets/images/beterzorg/morph-old.webp", 980, 625], "new": ["assets/images/beterzorg/morph-new.webp", 1442, 394],
-        "photos": ["assets/images/beterzorg/morph-old-photo.webp", "assets/images/beterzorg/morph-new-photo.webp"],
+        "old": ["/assets/images/beterzorg/morph-old.webp", 980, 625], "new": ["/assets/images/beterzorg/morph-new.webp", 1442, 394],
+        "photos": ["/assets/images/beterzorg/morph-old-photo.webp", "/assets/images/beterzorg/morph-new-photo.webp"],
         "pieces": [["rise", 0.68, 0.2, [0, 878, 1440, 153, 0, 0], 170],
           ["fall", 0.05, 0.24, [40, 801, 324, 213, 326, 0], -9],
           ["fall", 0.09, 0.24, [385, 801, 324, 216, 0, 0], 6],
@@ -372,13 +377,14 @@ const PROJECTS = [
           ["Looptherapie bij etalagebenen (PAV)", 121.3, 292.6, 22.7, 18.9, "M30142 6659 c-18 -17 -38 -43 -43 -57 -22 -58 94 -213 197 -263 27 -12 74 -25 105 -27 54 -4 57 -3 87 34 37 45 62 94 62 122 0 28 -45 79 -89 101 -20 11 -81 36 -136 56 -55 20 -110 43 -122 51 -28 18 -22 19 -61 -17z"],
           ["ParkinsonNet &amp; valpreventie", 116.0, 314.9, 10.9, 16.3, "M30035 6158 c-53 -173 -60 -257 -19 -241 19 7 77 56 131 110 96 96 76 189 -44 208 l-42 7 -26 -84z"]]},
         "clips": [
-          {"src": "assets/videos/beterzorg-body.mp4", "img": "assets/images/beterzorg/clip-body.webp", "name": "body map", "alt": "Pointing at a symptom draws a line to that place on the body", "bg": "#F1E5D9"},
-          {"src": "assets/videos/beterzorg-steps.mp4", "img": "assets/images/beterzorg/clip-steps.webp?v=2", "name": "symptom check", "alt": "The four steps of the symptom check slide in one after the other, from the painful spot to safe advice", "bg": "#FFF8F0"}]}}
+          {"src": "/assets/videos/beterzorg-body.mp4", "img": "/assets/images/beterzorg/clip-body.webp", "name": "body map", "alt": "Pointing at a symptom draws a line to that place on the body", "bg": "#F1E5D9"},
+          {"src": "/assets/videos/beterzorg-steps.mp4", "img": "/assets/images/beterzorg/clip-steps.webp?v=2", "name": "symptom check", "alt": "The four steps of the symptom check slide in one after the other, from the painful spot to safe advice", "bg": "#FFF8F0"}]}}
     ],
     "outcome": [], "lessonsLearned": [], "links": {}
   },
   {
     "id": "matcha-society",
+    "seo": {"title": "The Matcha Society: Shopify store redesign | Ali Panahi", "description": "I redesigned the Shopify store of The Matcha Society, a café in Maastricht, so it feels like the café, and built it so the owners can change it without touching code."},
     "category": [
       "brand-web"
     ],
@@ -395,8 +401,8 @@ const PROJECTS = [
       "Front-End",
       "E-commerce"
     ],
-    "cardImage": "assets/images/opt/matcha-matcha-card.webp",
-    "heroImage": "assets/images/opt/matcha-matcha-card.webp",
+    "cardImage": "/assets/images/opt/matcha-matcha-card.webp",
+    "heroImage": "/assets/images/opt/matcha-matcha-card.webp",
     "stats": [
       {
         "value": "80+",
@@ -427,7 +433,7 @@ const PROJECTS = [
         "content": "I chose a Japandi style that fits the brand: deep forest green, soft cream tones, an elegant serif typeface and generous white space. I replaced pure white (#FFFFFF) with a custom cream palette, so the interface feels warm and consistent with the caf&eacute;.",
         "type": "image",
         "image": {
-          "src": "assets/images/opt/matcha-products.webp",
+          "src": "/assets/images/opt/matcha-products.webp",
           "caption": "The bestsellers section, with white space around each product"
         },
         "highlight": "Pure white felt clinical. The cream palette made the store feel like part of the same brand."
@@ -467,7 +473,7 @@ const PROJECTS = [
       "label": "The redesigned store",
       "alt": "The full home page of The Matcha Society web shop",
       "address": "the-matcha-society.com",
-      "src": "assets/images/opt/matcha-matcha-showcase.webp",
+      "src": "/assets/images/opt/matcha-matcha-showcase.webp",
       "w": 1800,
       "h": 8674,
       "steps": [
@@ -501,6 +507,7 @@ const PROJECTS = [
   },
   {
     "id": "edorado",
+    "seo": {"title": "Edorado 8S: electric boat dashboard design | Ali Panahi", "description": "I observed pilots on the water, then redesigned the dashboard of an electric boat for speed and direct sunlight: high contrast, larger touch targets, Day and Night mode."},
     "category": [
       "ux-ui",
       "design-systems"
@@ -519,8 +526,8 @@ const PROJECTS = [
       "UI Design",
       "Design Systems"
     ],
-    "cardImage": "assets/images/opt/edorado-card.webp",
-    "heroImage": "assets/images/opt/edorado-card.webp",
+    "cardImage": "/assets/images/opt/edorado-card.webp",
+    "heroImage": "/assets/images/opt/edorado-card.webp",
     "stats": [
       {
         "value": "8",
@@ -541,7 +548,7 @@ const PROJECTS = [
         "type": "image",
         "highlight": "An interface that works well at a desk can fail in its real context of use.",
         "image": {
-          "src": "assets/images/opt/edorado-old-design.webp",
+          "src": "/assets/images/opt/edorado-old-design.webp",
           "caption": "The old interface, with its main elements annotated"
         }
       },
@@ -550,7 +557,7 @@ const PROJECTS = [
         "content": "I ran usability tests with pilots on site and mapped the user journey from onboarding to daily use. A heuristic evaluation gave me 8 critical usability issues, ranked by severity. I solved those first, then built a design system to keep the interface consistent.",
         "type": "image",
         "image": {
-          "src": "assets/images/opt/edorado-sketches.webp",
+          "src": "/assets/images/opt/edorado-sketches.webp",
           "caption": "First sketches of the gauges, the light controls and the music player"
         }
       },
@@ -567,11 +574,11 @@ const PROJECTS = [
         "highlight": "I made the touch targets 40% larger for safety-critical controls, because small targets are easy to miss on a moving boat.",
         "images": [
           {
-            "src": "assets/images/opt/edorado-screen-cruise.webp",
+            "src": "/assets/images/opt/edorado-screen-cruise.webp",
             "caption": "Cruise mode, with the status of both engines"
           },
           {
-            "src": "assets/images/opt/edorado-screen-music.webp",
+            "src": "/assets/images/opt/edorado-screen-music.webp",
             "caption": "The music player, with the same layout and navigation"
           }
         ]
@@ -606,25 +613,25 @@ const PROJECTS = [
       "label": "The new dashboard",
       "steps": [
         {
-          "src": "assets/images/opt/edorado-screen-speed.webp",
+          "src": "/assets/images/opt/edorado-screen-speed.webp",
           "alt": "Speed and power screen",
           "title": "Clear visual hierarchy",
           "text": "Speed on the left, power on the right, battery at the edge. The large numbers make the key information glanceable."
         },
         {
-          "src": "assets/images/opt/edorado-screen-mode.webp",
+          "src": "/assets/images/opt/edorado-screen-mode.webp",
           "alt": "Boat mode screen",
           "title": "Modes within one tap",
           "text": "Pilots switch between anchor, neutral, cruise and platform with a single tap."
         },
         {
-          "src": "assets/images/opt/edorado-screen-map.webp",
+          "src": "/assets/images/opt/edorado-screen-map.webp",
           "alt": "Map screen",
           "title": "An uncluttered map",
           "text": "Secondary information sits around the edges, so the map itself stays clear."
         },
         {
-          "src": "assets/images/opt/edorado-video-poster.webp",
+          "src": "/assets/images/opt/edorado-video-poster.webp",
           "youtube": "xdAH9EEHEo0",
           "title": "The interface in motion",
           "text": "A short demo of the transitions and how the screens work together."

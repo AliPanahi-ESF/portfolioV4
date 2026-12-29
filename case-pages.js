@@ -46,7 +46,7 @@ const CASE_PAGES = (() => {
           <div class="look-side">
             <p class="look-label">${look.label}</p>
             <div class="look-notes">
-              ${look.steps.map((s, i) => `<div class="look-note${i ? '' : ' is-active'}"><h3 class="sheet-h3">${s.title}</h3><p class="sheet-p">${s.text}</p></div>`).join('')}
+              ${look.steps.map((s, i) => `<div class="look-note${i ? '' : ' is-active'}"><h2 class="sheet-h3">${s.title}</h2><p class="sheet-p">${s.text}</p></div>`).join('')}
             </div>
             <div class="look-dots" aria-hidden="true">${look.steps.map((_, i) => `<i${i ? '' : ' class="is-active"'}></i>`).join('')}</div>
           </div>

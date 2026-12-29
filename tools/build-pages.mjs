@@ -3,6 +3,7 @@
 // the facts for search engines, sitemap.xml and llms.txt. The text comes from projects-data.js: edit it there.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const SITE = 'https://alipanahi.com';
 process.chdir(new URL('..', import.meta.url).pathname.replace(/%20/g, ' ').replace(/%40/g, '@'));
@@ -43,7 +44,16 @@ const person = {
 };
 const website = { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name: 'Ali Panahi', description: HOME.description, inLanguage: 'en', publisher: { '@id': person['@id'] } };
 
+// what the pages may load: only our own scripts, Google Fonts, YouTube and the letter form. Anything else is blocked by the browser
+const inline = read('index.html').match(/<script>([\s\S]*?)<\/script>/g).map(s => `'sha256-${createHash('sha256').update(s.slice(8, -9)).digest('base64')}'`).join(' ');
+const policy = [
+  "default-src 'self'", `script-src 'self' ${inline}`, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:", "media-src 'self'", "connect-src 'self' https://formspree.io", "form-action 'self' https://formspree.io",
+  'frame-src https://www.youtube-nocookie.com', "object-src 'none'", "base-uri 'self'",
+].join('; ');
+
 const head = ({ title, description, path, image, imageAlt, type, data }) => `
+  <meta http-equiv="Content-Security-Policy" content="${policy}" />
   <title>${attr(title)}</title>
   <meta name="description" content="${attr(description)}" />
   <link rel="canonical" href="${SITE}${path}" />
